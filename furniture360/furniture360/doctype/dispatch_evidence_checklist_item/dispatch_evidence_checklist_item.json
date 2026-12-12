@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-12 15:09:56.142710",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "dispatch_evidence_checklist_item_section",
+  "check_description",
+  "outcome",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "dispatch_evidence_checklist_item_section",
+   "fieldtype": "Section Break",
+   "label": "Dispatch Evidence Checklist Item"
+  },
+  {
+   "fieldname": "check_description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Check Description",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Outcome",
+   "options": "Pending\nYes\nNo\nNot Applicable",
+   "reqd": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Remarks"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-12 15:12:44.955938",
+ "modified_by": "Administrator",
+ "module": "Furniture360",
+ "name": "Dispatch Evidence Checklist Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

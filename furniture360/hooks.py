@@ -7,7 +7,38 @@ app_license = "mit"
 
 # Apps
 # ------------------
-
+app_include_js="/assets/furniture360/js/backorder.js?v1"
+scheduler_events = {
+	"cron": {
+        "0 20 * * *":[
+            "furniture360.api.telegram.todays"
+        ]
+    }
+}
+doc_events={
+    "Stock Entry":{
+        "on_submit":"furniture360.api.backorder.on_stock_submit"
+    },
+    "Purchase Receipt":{
+        "on_submit":"furniture360.api.backorder.on_stock_submit"
+    },
+    "Purchase Invoice":{
+        "on_submit":"furniture360.api.backorder.on_stock_submit"
+    },
+    "Stock Reconciliation":{
+        "on_submit":"furniture360.api.backorder.on_stock_submit"
+    },
+    "Sales Invoice":{
+        "on_submit":"furniture360.api.backorder.on_stock_submit"
+    },
+    "Delivery Note":{
+        "before_submit":"furniture360.api.dispatch_evidence.validate_dispatch",
+        "on_submit":"furniture360.api.backorder.on_stock_submit"
+    },
+    "Dispatch Evidence":{
+        "on_trash":"furniture360.api.dispatch_evidence.prevent_deletion"
+    }
+}
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
