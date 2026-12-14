@@ -1,0 +1,142 @@
+{
+  "doctype": "DocType",
+  "name": "Commerce Telegram Update",
+  "module": "Furniture360",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "istable": 0,
+  "field_order": [
+    "bot_id",
+    "update_id",
+    "telegram_user_id",
+    "telegram_chat_id",
+    "payload",
+    "status",
+    "response",
+    "attempts",
+    "next_attempt",
+    "error_code",
+    "sent_parts",
+    "entry"
+  ],
+  "fields": [
+    {
+      "fieldname": "bot_id",
+      "label": "Bot ID",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "update_id",
+      "label": "Update ID",
+      "fieldtype": "Int",
+      "options": "",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "telegram_user_id",
+      "label": "Telegram User ID",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "telegram_chat_id",
+      "label": "Telegram Chat ID",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "payload",
+      "label": "Payload",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Select",
+      "options": "Received\nReady\nSent\nIgnored",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "response",
+      "label": "Response",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "attempts",
+      "label": "Attempts",
+      "fieldtype": "Int",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "next_attempt",
+      "label": "Next Attempt",
+      "fieldtype": "Datetime",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "error_code",
+      "label": "Error Code",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "sent_parts",
+      "label": "Sent Parts",
+      "fieldtype": "Int",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "entry",
+      "label": "Entry",
+      "fieldtype": "Link",
+      "options": "AI Smart Order Entry",
+      "reqd": 0,
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Furniture360 Commerce",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Sales Manager",
+      "read": 1
+    }
+  ],
+  "track_changes": 0,
+  "allow_rename": 0,
+  "sort_field": "creation",
+  "sort_order": "DESC"
+}

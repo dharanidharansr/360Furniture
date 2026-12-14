@@ -2,6 +2,12 @@
 
 Frappe Evaluation
 
+### Telegram conversational commerce
+
+The customer-facing AI commerce bot is documented in [the deployment and operating guide](docs/telegram-commerce.md).
+See [DocType fields and permissions](docs/commerce-fields.md) and [executed validation results](docs/commerce-validation.md).
+It uses a separate long-polling listener and preserves the existing outbound Telegram notifications.
+
 ### Installation
 
 You can install this app using the [bench](https://github.com/frappe/bench) CLI:

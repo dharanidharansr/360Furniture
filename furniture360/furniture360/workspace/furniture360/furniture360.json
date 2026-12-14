@@ -1,0 +1,88 @@
+{
+  "charts": [],
+  "content": "[{\"id\":\"f360_hdr\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Furniture360 Portal &amp; Commerce</b></span>\",\"col\":12}},{\"id\":\"f360_sc1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Portal Registrations\",\"col\":3}},{\"id\":\"f360_sc2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Pending Registrations\",\"col\":3}},{\"id\":\"f360_sc3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Approved Registrations\",\"col\":3}},{\"id\":\"f360_sc4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Rejected Registrations\",\"col\":3}},{\"id\":\"f360_sp1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"f360_sc5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":4}},{\"id\":\"f360_sc6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Orders\",\"col\":4}},{\"id\":\"f360_sc7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Smart Order Entries\",\"col\":4}}]",
+  "creation": "2026-12-14 10:52:00.000000",
+  "custom_blocks": [],
+  "docstatus": 0,
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+  "icon": "retail",
+  "idx": 0,
+  "is_hidden": 0,
+  "label": "Furniture360",
+  "links": [],
+  "modified": "2026-12-14 10:52:00.000000",
+  "modified_by": "Administrator",
+  "module": "Furniture360",
+  "name": "Furniture360",
+  "number_cards": [],
+  "owner": "Administrator",
+  "parent_page": "",
+  "public": 1,
+  "quick_lists": [],
+  "roles": [
+    {
+      "role": "Sales Manager"
+    },
+    {
+      "role": "System Manager"
+    }
+  ],
+  "sequence_id": 5.0,
+  "shortcuts": [
+    {
+      "color": "Green",
+      "doc_view": "List",
+      "label": "Portal Registrations",
+      "link_to": "Portal Registration",
+      "type": "DocType"
+    },
+    {
+      "color": "Orange",
+      "doc_view": "List",
+      "label": "Pending Registrations",
+      "link_to": "Portal Registration",
+      "stats_filter": "[[\"Portal Registration\",\"workflow_state\",\"=\",\"Pending Approval\",false]]",
+      "type": "DocType"
+    },
+    {
+      "color": "Blue",
+      "doc_view": "List",
+      "label": "Approved Registrations",
+      "link_to": "Portal Registration",
+      "stats_filter": "[[\"Portal Registration\",\"workflow_state\",\"=\",\"Approved\",false]]",
+      "type": "DocType"
+    },
+    {
+      "color": "Red",
+      "doc_view": "List",
+      "label": "Rejected Registrations",
+      "link_to": "Portal Registration",
+      "stats_filter": "[[\"Portal Registration\",\"workflow_state\",\"=\",\"Rejected\",false]]",
+      "type": "DocType"
+    },
+    {
+      "color": "Grey",
+      "doc_view": "List",
+      "label": "Customers",
+      "link_to": "Customer",
+      "type": "DocType"
+    },
+    {
+      "color": "Grey",
+      "doc_view": "List",
+      "label": "Sales Orders",
+      "link_to": "Sales Order",
+      "type": "DocType"
+    },
+    {
+      "color": "Grey",
+      "doc_view": "List",
+      "label": "AI Smart Order Entries",
+      "link_to": "AI Smart Order Entry",
+      "type": "DocType"
+    }
+  ],
+  "title": "Furniture360"
+}

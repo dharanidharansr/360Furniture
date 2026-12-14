@@ -5,6 +5,10 @@ app_description = "Frappe Evaluation"
 app_email = "dharanidharan.sr@outlook.com"
 app_license = "mit"
 
+# Customer commerce has its own listener, credentials and durable message records.
+after_install = "furniture360.api.commerce_setup.setup"
+after_migrate = "furniture360.api.commerce_setup.setup"
+
 # Apps
 # ------------------
 app_include_js="/assets/furniture360/js/backorder.js?v1"
@@ -16,6 +20,9 @@ scheduler_events = {
     }
 }
 doc_events={
+    "Customer": {
+        "validate": "furniture360.api.commerce_setup.validate_customer"
+    },
     "Stock Entry":{
         "on_submit":"furniture360.api.backorder.on_stock_submit"
     },

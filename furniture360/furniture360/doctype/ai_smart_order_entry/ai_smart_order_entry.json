@@ -1,0 +1,214 @@
+{
+  "doctype": "DocType",
+  "name": "AI Smart Order Entry",
+  "module": "Furniture360",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "istable": 0,
+  "field_order": [
+    "customer",
+    "telegram_user_id",
+    "telegram_chat_id",
+    "telegram_update_id",
+    "input_type",
+    "original_message",
+    "attachment",
+    "extracted_information",
+    "conversation_state",
+    "requested_delivery_date",
+    "customer_po_reference",
+    "items",
+    "processing_status",
+    "sales_order",
+    "error_message",
+    "confirmation_reference",
+    "confirmation_expires",
+    "summary_snapshot",
+    "created_at",
+    "processed_at"
+  ],
+  "fields": [
+    {
+      "fieldname": "customer",
+      "label": "Customer",
+      "fieldtype": "Link",
+      "options": "Customer",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "telegram_user_id",
+      "label": "Telegram User ID",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "telegram_chat_id",
+      "label": "Telegram Chat ID",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "telegram_update_id",
+      "label": "Telegram Update ID",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "input_type",
+      "label": "Input Type",
+      "fieldtype": "Select",
+      "options": "Text\nVoice\nPDF\nCallback\nWeb\nWeb PDF",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "original_message",
+      "label": "Original Message",
+      "fieldtype": "Long Text",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "attachment",
+      "label": "Attachment",
+      "fieldtype": "Attach",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "extracted_information",
+      "label": "Extracted Information",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "conversation_state",
+      "label": "Conversation State",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "requested_delivery_date",
+      "label": "Requested Delivery Date",
+      "fieldtype": "Date",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "customer_po_reference",
+      "label": "Customer PO Reference",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "items",
+      "label": "Items",
+      "fieldtype": "Table",
+      "options": "AI Smart Order Item",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "processing_status",
+      "label": "Processing Status",
+      "fieldtype": "Select",
+      "options": "Open\nAwaiting Confirmation\nOrdered\nCancelled\nError",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "Sales Order",
+      "fieldtype": "Link",
+      "options": "Sales Order",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "error_message",
+      "label": "Error Message",
+      "fieldtype": "Small Text",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "confirmation_reference",
+      "label": "Confirmation Reference",
+      "fieldtype": "Data",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "confirmation_expires",
+      "label": "Confirmation Expires",
+      "fieldtype": "Datetime",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "summary_snapshot",
+      "label": "Summary Snapshot",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "created_at",
+      "label": "Created At",
+      "fieldtype": "Datetime",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    },
+    {
+      "fieldname": "processed_at",
+      "label": "Processed At",
+      "fieldtype": "Datetime",
+      "options": "",
+      "reqd": 0,
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Furniture360 Commerce",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Sales Manager",
+      "read": 1
+    }
+  ],
+  "track_changes": 0,
+  "allow_rename": 0,
+  "sort_field": "creation",
+  "sort_order": "DESC"
+}

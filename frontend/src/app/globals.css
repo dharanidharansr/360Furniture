@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --f360-forest: #203d32;
+  --f360-deep-green: #142b23;
+  --f360-ivory: #f7f4ed;
+  --f360-sand: #e8dfd1;
+  --f360-wood: #a87950;
+  --f360-charcoal: #292929;
+  --background: #f7f4ed;
+  --foreground: #292929;
+}
+
+@theme inline {
+  --color-forest: var(--f360-forest);
+  --color-deep-green: var(--f360-deep-green);
+  --color-ivory: var(--f360-ivory);
+  --color-sand: var(--f360-sand);
+  --color-wood: var(--f360-wood);
+  --color-charcoal: var(--f360-charcoal);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-jakarta);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--f360-ivory);
+  color: var(--f360-charcoal);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+/* Accessible focus ring across controls */
+*:focus-visible {
+  outline: 2px solid var(--f360-wood);
+  outline-offset: 2px;
+}
