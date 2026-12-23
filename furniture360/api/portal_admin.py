@@ -85,9 +85,20 @@ def admin_dashboard(date_from=None, date_to=None):
 		else 0
 	)
 	pending_dealers = (
-		frappe.db.count("Customer", {"custom_portal_status": "Pending Approval"})
-		if frappe.has_permission("Customer", "read")
-		else 0
+		frappe.db.count("Portal Registration", {"account_type": "Dealer", "approval_status": "Pending Approval"})
+		if frappe.db.exists("DocType", "Portal Registration")
+		and frappe.has_permission("Portal Registration", "read")
+		else (
+			frappe.db.count("Customer", {"custom_portal_status": "Pending Approval"})
+			if frappe.has_permission("Customer", "read")
+			else 0
+		)
+	)
+	pending_registrations = (
+		frappe.db.count("Portal Registration", {"approval_status": "Pending Approval"})
+		if frappe.db.exists("DocType", "Portal Registration")
+		and frappe.has_permission("Portal Registration", "read")
+		else pending_dealers
 	)
 	outstanding_rows = (
 		frappe.get_list(
@@ -117,6 +128,7 @@ def admin_dashboard(date_from=None, date_to=None):
 			"active_customers": active_customers,
 			"active_dealers": active_dealers,
 			"pending_dealers": pending_dealers,
+			"pending_registrations": pending_registrations,
 			"website_orders": channel_counts["Customer Portal"] + channel_counts["Dealer Portal"],
 			"telegram_orders": channel_counts["Telegram"],
 			"ai_processed_orders": ai_orders,
@@ -309,8 +321,7 @@ def list_customers(search=None, status=None, page=1, page_size=20):
 			continue
 		if q and q not in f"{r.name} {r.customer_name} {r.email_id or ''} {r.mobile_no or ''}".casefold():
 			continue
-		portal_users = frappe.get_all("Portal User", filters={"parent": r.name}, pluck="user")
-		out.append({**r, "portal_status": st, "portal_users": portal_users})
+		out.append({**r, "portal_status": st})
 
 	page = max(1, int(page or 1))
 	page_size = min(max(1, int(page_size or 20)), 50)
@@ -318,7 +329,20 @@ def list_customers(search=None, status=None, page=1, page_size=20):
 	total_pages = max(1, (total + page_size - 1) // page_size)
 	cur = min(page, total_pages)
 	start = (cur - 1) * page_size
-	return {"customers": out[start : start + page_size], "total": total, "page": cur, "total_pages": total_pages}
+	page_rows = out[start : start + page_size]
+	page_names = [r["name"] for r in page_rows]
+	pu_map = {}
+	if page_names:
+		for pu in frappe.get_all(
+			"Portal User",
+			filters={"parenttype": "Customer", "parent": ["in", page_names]},
+			fields=["parent", "user"],
+			limit_page_length=len(page_names) * 5,
+		):
+			pu_map.setdefault(pu.parent, []).append(pu.user)
+	for r in page_rows:
+		r["portal_users"] = pu_map.get(r["name"], [])
+	return {"customers": page_rows, "total": total, "page": cur, "total_pages": total_pages}
 
 
 @frappe.whitelist()
@@ -385,8 +409,7 @@ def list_dealers(search=None, status=None, page=1, page_size=20):
 			continue
 		if q and q not in f"{r.name} {r.customer_name} {r.email_id or ''} {r.mobile_no or ''}".casefold():
 			continue
-		portal_users = frappe.get_all("Portal User", filters={"parent": r.name}, pluck="user")
-		out.append({**r, "portal_status": st, "portal_users": portal_users})
+		out.append({**r, "portal_status": st})
 
 	price_lists = (
 		frappe.get_list("Price List", filters={"enabled": 1, "selling": 1}, pluck="name")
@@ -404,8 +427,21 @@ def list_dealers(search=None, status=None, page=1, page_size=20):
 	total_pages = max(1, (total + page_size - 1) // page_size)
 	cur = min(page, total_pages)
 	start = (cur - 1) * page_size
+	page_rows = out[start : start + page_size]
+	page_names = [r["name"] for r in page_rows]
+	pu_map = {}
+	if page_names:
+		for pu in frappe.get_all(
+			"Portal User",
+			filters={"parenttype": "Customer", "parent": ["in", page_names]},
+			fields=["parent", "user"],
+			limit_page_length=len(page_names) * 5,
+		):
+			pu_map.setdefault(pu.parent, []).append(pu.user)
+	for r in page_rows:
+		r["portal_users"] = pu_map.get(r["name"], [])
 	return {
-		"dealers": out[start : start + page_size],
+		"dealers": page_rows,
 		"total": total,
 		"page": cur,
 		"total_pages": total_pages,
@@ -487,14 +523,22 @@ def list_products(search=None, item_group=None, published=None, page=1, page_siz
 	start = (cur - 1) * page_size
 
 	retail_pl = commerce_config.setting("public_price_list", "Standard Retail Selling")
+	page_rows = rows[start : start + page_size]
+	page_codes = [r.name for r in page_rows]
+	price_map = {}
+	if page_codes:
+		for ip in frappe.get_all(
+			"Item Price",
+			filters={"item_code": ["in", page_codes], "price_list": ["in", [retail_pl, "Wholesale Selling"]], "selling": 1},
+			fields=["item_code", "price_list", "price_list_rate"],
+			limit_page_length=len(page_codes) * 4,
+		):
+			price_map[(ip.item_code, ip.price_list)] = ip.price_list_rate
+
 	items_out = []
-	for r in rows[start : start + page_size]:
-		retail_rate = frappe.db.get_value(
-			"Item Price", {"item_code": r.name, "price_list": retail_pl, "selling": 1}, "price_list_rate"
-		)
-		wholesale_rate = frappe.db.get_value(
-			"Item Price", {"item_code": r.name, "price_list": "Wholesale Selling", "selling": 1}, "price_list_rate"
-		)
+	for r in page_rows:
+		retail_rate = price_map.get((r.name, retail_pl))
+		wholesale_rate = price_map.get((r.name, "Wholesale Selling"))
 		items_out.append(
 			{
 				"item_code": r.name,
@@ -639,19 +683,35 @@ def ai_activity(status=None, page=1, page_size=20):
 		order_by="creation desc",
 		limit_page_length=500,
 	)
-	out = []
-	for r in rows:
-		item_counts = frappe.db.sql(
+	page = max(1, int(page or 1))
+	page_size = min(max(1, int(page_size or 20)), 50)
+	total = len(rows)
+	total_pages = max(1, (total + page_size - 1) // page_size)
+	cur = min(page, total_pages)
+	start = (cur - 1) * page_size
+	page_rows = rows[start : start + page_size]
+
+	counts_map = {}
+	if page_rows:
+		parent_names = [r.name for r in page_rows]
+		for row in frappe.db.sql(
 			"""
 			SELECT
+				parent,
 				SUM(CASE WHEN matching_status='Matched' THEN 1 ELSE 0 END) AS matched,
 				SUM(CASE WHEN matching_status='Unresolved' THEN 1 ELSE 0 END) AS unresolved
 			FROM `tabAI Smart Order Item`
-			WHERE parent=%s
+			WHERE parent IN %s
+			GROUP BY parent
 			""",
-			r.name,
+			(parent_names,),
 			as_dict=True,
-		)[0]
+		):
+			counts_map[row.parent] = row
+
+	out = []
+	for r in page_rows:
+		item_counts = counts_map.get(r.name) or {}
 		channel = "Web" if r.input_type in ("Web", "Web PDF") else "Telegram"
 		out.append(
 			{
@@ -662,20 +722,14 @@ def ai_activity(status=None, page=1, page_size=20):
 				"processing_status": r.processing_status,
 				"sales_order": r.sales_order or "",
 				"po_reference": r.customer_po_reference or "",
-				"matched_count": int(item_counts.matched or 0),
-				"unresolved_count": int(item_counts.unresolved or 0),
+				"matched_count": int(item_counts.get("matched") or 0),
+				"unresolved_count": int(item_counts.get("unresolved") or 0),
 				"error_message": r.error_message or "",
 				"created_at": str(r.created_at or r.creation),
 				"processed_at": str(r.processed_at or ""),
 			}
 		)
-	page = max(1, int(page or 1))
-	page_size = min(max(1, int(page_size or 20)), 50)
-	total = len(out)
-	total_pages = max(1, (total + page_size - 1) // page_size)
-	cur = min(page, total_pages)
-	start = (cur - 1) * page_size
-	return {"activities": out[start : start + page_size], "total": total, "page": cur, "total_pages": total_pages}
+	return {"activities": out, "total": total, "page": cur, "total_pages": total_pages}
 
 
 @frappe.whitelist()

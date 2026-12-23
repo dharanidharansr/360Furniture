@@ -68,6 +68,10 @@ def _last_language(sender, chat, customer):
 		st = json.loads(rows[0].conversation_state or "{}")
 		if st.get("language") in msg.SUPPORTED_LANGUAGES:
 			return st["language"]
+	if customer and frappe.get_meta("Customer").has_field("custom_preferred_language"):
+		cust_lang = frappe.db.get_value("Customer", customer, "custom_preferred_language")
+		if cust_lang in msg.SUPPORTED_LANGUAGES:
+			return cust_lang
 	return "en"
 
 

@@ -39,6 +39,7 @@ doc_events={
         "on_submit":"furniture360.api.backorder.on_stock_submit"
     },
     "Delivery Note":{
+        "validate":"furniture360.api.dispatch_evidence.on_delivery_note_validate",
         "before_submit":"furniture360.api.dispatch_evidence.validate_dispatch",
         "on_submit":"furniture360.api.backorder.on_stock_submit"
     },
@@ -90,7 +91,7 @@ doc_events={
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Delivery Note": "public/js/delivery_note.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}

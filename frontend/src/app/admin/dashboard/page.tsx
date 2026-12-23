@@ -20,6 +20,7 @@ interface AdminDashData {
     active_customers: number;
     active_dealers: number;
     pending_dealers: number;
+    pending_registrations?: number;
     website_orders: number;
     telegram_orders: number;
     ai_processed_orders: number;
@@ -58,7 +59,11 @@ export default async function AdminDashboardPage({
     { label: "Awaiting Approval", value: String(m.awaiting_approval), sub: "Draft Sales Orders" },
     { label: "Pending Deliveries", value: String(m.pending_deliveries), sub: "Submitted, awaiting delivery" },
     { label: "Outstanding Receivables", value: formatINR(m.outstanding_receivables), sub: "Unpaid submitted invoices" },
-    { label: "Active Customers / Dealers", value: `${m.active_customers} / ${m.active_dealers}`, sub: `${m.pending_dealers} dealer approvals pending` },
+    {
+      label: "Active Customers / Dealers",
+      value: `${m.active_customers} / ${m.active_dealers}`,
+      sub: `${m.pending_registrations ?? m.pending_dealers} pending Desk registration(s)`,
+    },
     { label: "Website / Telegram Orders", value: `${m.website_orders} / ${m.telegram_orders}`, sub: `${m.ai_processed_orders} AI-processed total` },
     { label: "Open Support Requests", value: String(m.open_support_requests), sub: "ERPNext Issues" },
   ];

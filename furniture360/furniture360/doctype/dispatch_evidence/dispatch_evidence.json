@@ -1,7 +1,7 @@
 {
  "actions": [],
- "allow_bulk_edit": 1,
- "allow_rename": 1,
+ "allow_bulk_edit": 0,
+ "allow_rename": 0,
  "creation": "2026-12-12 15:14:39.043991",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -9,8 +9,13 @@
   "dispatch_evidence_section",
   "delivery_note",
   "customer",
+  "company",
   "packing_details_section",
-  "packing_approved"
+  "packing_checklist",
+  "packing_approved",
+  "released_by",
+  "released_at",
+  "dn_snapshot"
  ],
  "fields": [
   {
@@ -24,6 +29,7 @@
    "in_list_view": 1,
    "label": "Delivery Note",
    "options": "Delivery Note",
+   "read_only": 1,
    "reqd": 1,
    "set_only_once": 1,
    "unique": 1
@@ -32,27 +38,69 @@
    "fetch_from": "delivery_note.customer",
    "fieldname": "customer",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Customer",
    "options": "Customer",
    "read_only": 1
   },
   {
+   "fetch_from": "delivery_note.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
    "fieldname": "packing_details_section",
    "fieldtype": "Section Break",
-   "label": "Packing Details"
+   "label": "Pre-Delivery Packing Checklist"
+  },
+  {
+   "allow_bulk_edit": 0,
+   "cannot_add_rows": 1,
+   "cannot_delete_rows": 1,
+   "fieldname": "packing_checklist",
+   "fieldtype": "Table",
+   "label": "Packing Checklist",
+   "options": "Dispatch Evidence Checklist Item"
   },
   {
    "default": "0",
    "fieldname": "packing_approved",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Packing Approved"
+  },
+  {
+   "fieldname": "released_by",
+   "fieldtype": "Link",
+   "label": "Released By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "released_at",
+   "fieldtype": "Datetime",
+   "label": "Released At",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "dn_snapshot",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Delivery Note Signature",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-12 17:27:39.625909",
+ "modified": "2026-12-23 10:25:00.000000",
  "modified_by": "Administrator",
  "module": "Furniture360",
  "name": "Dispatch Evidence",
@@ -68,6 +116,27 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User",
    "write": 1
   }
  ],

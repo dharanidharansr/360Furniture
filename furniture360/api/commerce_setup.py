@@ -429,6 +429,20 @@ def _backfill_commerce_channels():
 	)
 
 
+def _backfill_dispatch_evidence_metadata():
+	if not frappe.db.exists("DocType", "Dispatch Evidence"):
+		return
+	if frappe.get_meta("Dispatch Evidence").has_field("company"):
+		frappe.db.sql(
+			"""
+			UPDATE `tabDispatch Evidence` de
+			INNER JOIN `tabDelivery Note` dn ON dn.name = de.delivery_note
+			SET de.company = dn.company
+			WHERE IFNULL(de.company, '') = ''
+			"""
+		)
+
+
 def setup():
 	"""Install custom fields, roles, permissions, Workflow, and Workspace links."""
 	_ensure_role(ROLE_NAME, desk_access=0)
@@ -444,9 +458,20 @@ def setup():
 	for doctype, perms in ROLE_PERMISSIONS.items():
 		_ensure_permission(doctype, ROLE_NAME, perms, permlevel=0)
 	_ensure_permission("Customer", "System Manager", {"read": 1, "write": 1}, permlevel=1)
+	_ensure_permission(
+		"Dispatch Evidence",
+		"Stock Manager",
+		{"read": 1, "write": 1, "create": 1, "delete": 0, "print": 1, "report": 1, "email": 1, "export": 1},
+	)
+	_ensure_permission(
+		"Dispatch Evidence",
+		"Stock User",
+		{"read": 1, "write": 1, "create": 1, "delete": 0, "print": 1, "report": 1},
+	)
 	_ensure_workflow()
 	_ensure_selling_workspace_shortcut()
 	_backfill_portal_registrations()
+	_backfill_dispatch_evidence_metadata()
 	frappe.clear_cache()
 	if created_item_publish:
 		_initial_website_catalogue_sync()

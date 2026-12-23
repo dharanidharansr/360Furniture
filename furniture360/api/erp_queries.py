@@ -220,7 +220,61 @@ def _matches_filters(row, attributes, wood_type=None):
 	return True
 
 
+def _allowed_warehouses():
+	warehouses = required("warehouses")
+	if isinstance(warehouses, str):
+		warehouses = json.loads(warehouses)
+	return frappe.get_list(
+		"Warehouse",
+		filters={"name": ["in", warehouses], "company": company(), "disabled": 0, "is_group": 0},
+		pluck="name",
+	)
+
+
+def _stock_map_for_codes(codes, item_stock_flags=None):
+	clean_codes = [c for c in codes if c]
+	if not clean_codes:
+		return {}
+	allowed = _allowed_warehouses()
+	if not allowed:
+		return {}
+	bins = frappe.get_list(
+		"Bin",
+		filters={"item_code": ["in", clean_codes], "warehouse": ["in", allowed]},
+		fields=[
+			"item_code",
+			"actual_qty",
+			"reserved_qty",
+			"reserved_stock",
+			"reserved_qty_for_production",
+			"reserved_qty_for_sub_contract",
+			"reserved_qty_for_production_plan",
+		],
+		limit_page_length=len(clean_codes) * len(allowed) + 50,
+	)
+	grouped = {}
+	for b in bins:
+		free = max(
+			0,
+			flt(b.actual_qty)
+			- sum(
+				flt(b.get(k))
+				for k in (
+					"reserved_qty",
+					"reserved_stock",
+					"reserved_qty_for_production",
+					"reserved_qty_for_sub_contract",
+					"reserved_qty_for_production_plan",
+				)
+			),
+		)
+		grouped[b.item_code] = grouped.get(b.item_code, 0.0) + free
+	return grouped
+
+
 def _apply_price_stock_sort(rows, customer=None, min_price=None, max_price=None, in_stock_only=False, sort_by=None):
+	codes = [row.name if hasattr(row, "name") else row["item_code"] for row in rows]
+	stock_map = _stock_map_for_codes(codes)
 	enriched = []
 	for row in rows:
 		code = row.name if hasattr(row, "name") else row["item_code"]
@@ -232,7 +286,7 @@ def _apply_price_stock_sort(rows, customer=None, min_price=None, max_price=None,
 			continue
 		if max_price is not None and (rate is None or rate > flt(max_price)):
 			continue
-		available = stock(code)
+		available = stock_map.get(code)
 		if in_stock_only and (available is None or available <= 0):
 			continue
 		enriched.append(
@@ -438,6 +492,19 @@ def category_products(
 		published_only=published_only,
 		featured_only=featured_only,
 	)
+	needs_full_eval = any(v is not None for v in (min_price, max_price, sort_by)) or bool(in_stock_only)
+	if not needs_full_eval:
+		total = len(rows)
+		total_pages = max(1, (total + page_size - 1) // page_size)
+		current_page = min(max(1, int(page or 1)), total_pages)
+		start = (current_page - 1) * page_size
+		enriched = _apply_price_stock_sort(rows[start : start + page_size], customer)
+		return {
+			"items": enriched,
+			"total": total,
+			"page": current_page,
+			"total_pages": total_pages,
+		}
 	enriched = _apply_price_stock_sort(rows, customer, min_price, max_price, in_stock_only, sort_by)
 	total = len(enriched)
 	total_pages = max(1, (total + page_size - 1) // page_size)
@@ -453,24 +520,34 @@ def category_products(
 
 def catalog_page_from_codes(codes, customer=None, page=1, page_size=5, sort_by=None):
 	"""Paginate an existing list of item codes with live pricing and availability."""
-	rows = []
-	for code in codes:
-		try:
-			doc = item(code)
-			rows.append(
-				frappe._dict(
-					{
-						"name": doc.name,
-						"item_name": doc.item_name,
-						"item_group": doc.item_group,
-						"description": doc.description,
-						"stock_uom": doc.stock_uom,
-					}
-				)
-			)
-		except frappe.ValidationError, frappe.DoesNotExistError:
-			continue
-	enriched = _apply_price_stock_sort(rows, customer, sort_by=sort_by)
+	clean_codes = [c for c in codes if c]
+	if not clean_codes:
+		return {"items": [], "total": 0, "page": 1, "total_pages": 1}
+	rows = frappe.get_list(
+		"Item",
+		filters={"name": ["in", clean_codes], "disabled": 0, "is_sales_item": 1, "has_variants": 0},
+		fields=[
+			"name",
+			"item_name",
+			"item_group",
+			"description",
+			"stock_uom",
+			"end_of_life",
+			"image",
+			"custom_website_published",
+			"custom_website_featured",
+			"custom_public_description",
+		],
+		limit_page_length=len(clean_codes),
+	)
+	current_date = getdate(today())
+	by_code = {
+		r.name: r
+		for r in rows
+		if not r.end_of_life or getdate(r.end_of_life) >= current_date
+	}
+	ordered_rows = [by_code[c] for c in clean_codes if c in by_code]
+	enriched = _apply_price_stock_sort(ordered_rows, customer, sort_by=sort_by)
 	total = len(enriched)
 	total_pages = max(1, (total + page_size - 1) // page_size)
 	current_page = min(max(1, int(page or 1)), total_pages)

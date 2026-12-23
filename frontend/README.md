@@ -47,6 +47,5 @@ From the bench root (`/home/sr/eval`):
 
 ```bash
 bench --site furniture360.localhost migrate
-bench --site furniture360.localhost execute furniture360.tests.test_portal.run
-bench --site furniture360.localhost execute furniture360.tests.test_commerce.run
+bench --site furniture360.localhost execute furniture360.tests.test_lifecycle.run
 ```

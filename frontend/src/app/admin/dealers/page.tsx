@@ -27,7 +27,8 @@ export default async function AdminDealersPage({
           Wholesale Dealer Management
         </h1>
         <p className="mt-1 text-sm text-charcoal/70">
-          Verify pending dealer onboarding requests and assign ERPNext wholesale Price Lists.
+          Review dealer accounts and assign ERPNext wholesale Price Lists. Registration
+          approvals are managed in ERPNext Desk.
         </p>
       </div>
       <AdminDealersView data={data} initialSearch={sp.search} />
